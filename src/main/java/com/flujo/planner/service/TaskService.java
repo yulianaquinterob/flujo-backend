@@ -6,7 +6,9 @@ import com.flujo.planner.model.Task;
 import com.flujo.planner.model.TaskStatus;
 import com.flujo.planner.repository.AppUserRepository;
 import com.flujo.planner.repository.TaskRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -31,7 +33,7 @@ public class TaskService {
 
     public TaskDTO createTask(TaskDTO dto, String userEmail) {
         AppUser owner = appUserRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
 
         TaskStatus initialStatus = (dto.status() != null) ? dto.status() : TaskStatus.TO_DO;
 
@@ -51,7 +53,7 @@ public class TaskService {
     public List<TaskDTO> getUserTasks(String userEmail) {
         // Buscamos al dueño por su correo
         AppUser owner = appUserRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
 
         // Traemos sus entidades Task desde MySQL
         List<Task> tasks = taskRepository.findByOwnerId(owner.getId());
@@ -64,14 +66,14 @@ public class TaskService {
 
     public TaskDTO updateTask(Long taskId, TaskDTO dto, String userEmail) {
         AppUser owner = appUserRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
 
         Task task = taskRepository.findById(taskId)
-                .orElseThrow(() -> new RuntimeException("Tarea no encontrada"));
+                .orElseThrow(() -> new EntityNotFoundException("Tarea no encontrada"));
 
         // Validación de propiedad
         if (!task.getOwner().getId().equals(owner.getId())) {
-            throw new RuntimeException("No tienes permiso para modificar esta tarea");
+            throw new AccessDeniedException("No tienes permiso para modificar esta tarea");
         }
 
         // Actualizamos los campos
@@ -86,13 +88,16 @@ public class TaskService {
     }
     public TaskDTO updateTaskStatus(Long taskId, TaskStatus newStatus, String userEmail) {
         AppUser owner = appUserRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
 
         Task task = taskRepository.findById(taskId)
-                .orElseThrow(() -> new RuntimeException("Tarea no encontrada"));
+                .orElseThrow(() -> new EntityNotFoundException("Tarea no encontrada"));
 
         if (!task.getOwner().getId().equals(owner.getId())) {
-            throw new RuntimeException("No tienes permiso para modificar esta tarea");
+            throw new AccessDeniedException("No tienes permiso para modificar esta tarea");
+        }
+        if(newStatus == null){
+            throw new IllegalArgumentException("El nuevo estado es obligatorio");
         }
 
         //Solo modificamos el estado; el resto de campos quedan intactos
@@ -103,14 +108,14 @@ public class TaskService {
 
     public void deleteTask(Long taskId, String userEmail) {
         AppUser owner = appUserRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
 
         Task task = taskRepository.findById(taskId)
-                .orElseThrow(() -> new RuntimeException("Tarea no encontrada"));
+                .orElseThrow(() -> new EntityNotFoundException("Tarea no encontrada"));
 
         // Validación de propiedad
         if (!task.getOwner().getId().equals(owner.getId())) {
-            throw new RuntimeException("No tienes permiso para eliminar esta tarea");
+            throw new AccessDeniedException("No tienes permiso para eliminar esta tarea");
         }
 
         taskRepository.delete(task);

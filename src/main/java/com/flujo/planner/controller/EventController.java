@@ -29,7 +29,7 @@ public class EventController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<EventDTO> updateEvent(@PathVariable Long id, @RequestBody EventDTO eventDTO, Authentication authentication){
+    public ResponseEntity<EventDTO> updateEvent(@PathVariable Long id,@Valid @RequestBody EventDTO eventDTO, Authentication authentication){
         return ResponseEntity.ok(eventService.updateEvent(id, eventDTO, authentication.getName()));
 
     }

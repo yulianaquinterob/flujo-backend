@@ -34,7 +34,7 @@ public class EventService {
 
     public EventDTO createEvent(EventDTO dto, String userEmail){
         AppUser owner = appUserRepository.findByEmail(userEmail)
-                .orElseThrow(()-> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(()-> new EntityNotFoundException("Usuario no encontrado"));
 
         LocalDate initialDate = (dto.date() != null) ? dto.date() : LocalDate.now();
 
@@ -53,7 +53,7 @@ public class EventService {
 
     public List<EventDTO> getUserEvents(String userEmail){
         AppUser owner = appUserRepository.findByEmail(userEmail)
-                .orElseThrow(()-> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(()-> new EntityNotFoundException("Usuario no encontrado"));
 
         List<Event> events = eventRepository.findByOwnerId(owner.getId());
 
@@ -63,12 +63,12 @@ public class EventService {
     }
     public EventDTO updateEvent(Long eventId, EventDTO dto, String userEmail){
         AppUser owner = appUserRepository.findByEmail(userEmail)
-                .orElseThrow(()-> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(()-> new EntityNotFoundException("Usuario no encontrado"));
 
         Event event = eventRepository.findById(eventId)
-                .orElseThrow(()-> new RuntimeException("Evento no encontrado"));
+                .orElseThrow(()-> new EntityNotFoundException("Evento no encontrado"));
         if(!event.getOwner().getId().equals(owner.getId())){
-            throw new RuntimeException("No tienes permiso para modificar este evento");
+            throw new AccessDeniedException("No tienes permiso para modificar este evento");
         }
 
         event.setTitle(dto.title());

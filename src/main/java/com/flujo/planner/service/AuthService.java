@@ -6,6 +6,7 @@ import com.flujo.planner.model.AppUser;
 import com.flujo.planner.repository.AppUserRepository;
 import com.flujo.planner.util.JwtUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +20,7 @@ public class AuthService {
 
     public AuthResponseDTO register(AuthRequestDTO request) {
         if (appUserRepository.existsByEmail(request.email())) {
-            throw new RuntimeException("El correo electrónico ya está registrado");
+            throw new IllegalStateException("El correo electrónico ya está registrado");
         }
 
         String hashedPassword = passwordEncoder.encode(request.password());
@@ -32,13 +33,14 @@ public class AuthService {
 
     public AuthResponseDTO login(AuthRequestDTO request) {
         AppUser user = appUserRepository.findByEmail(request.email())
-                .orElseThrow(() -> new RuntimeException("Credenciales inválidas"));
+                .orElseThrow(() -> new BadCredentialsException("Credenciales inválidas"));
 
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
-            throw new RuntimeException("Credenciales inválidas");
+            throw new BadCredentialsException("Credenciales inválidas");
         }
 
         String token = jwtUtil.generateToken(user.getEmail());
         return new AuthResponseDTO(token, user.getName(), user.getEmail());
     }
+
 }
