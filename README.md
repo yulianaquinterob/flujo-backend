@@ -55,3 +55,7 @@ El backend sigue el patrón de **Arquitectura en Capas**, lo que facilita el man
 | **Gradle** | Automatiza la descarga de dependencias y el empaquetado del proyecto. | Se configuró el archivo `build.gradle` (deshabilitando la generación del archivo `-plain.jar`) para compilar un único archivo `.jar` ejecutable para Railway. |
 | **Railway** | Ofrece despliegue continuo desde GitHub y aprovisionamiento integrado de bases de datos MySQL en la nube. | Se desplegó el contenedor del backend, se enlazó la base de datos MySQL mediante variables internas y se expuso el servicio por HTTPS en el puerto `8080`. |
 | **Netlify** | Optimizado para servir aplicaciones web estáticas con certificados SSL automáticos y despliegue continuo. | Se publicó el frontend, se personalizó el dominio a `flujo-planner.netlify.app` y se conectó con la API en producción. |
+Fronted
+Este backend está desacoplado del frontend  y se comunica con una API REST independiente.
+
+Repositorio del frontend [https://github.com/yulianaquinterob/planificador-tareas.git]
